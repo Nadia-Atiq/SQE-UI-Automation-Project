@@ -66,3 +66,7 @@ def test_filter_pending_tasks_positive_and_boundary():
 
 def test_filter_pending_tasks_empty():
     assert filter_pending_tasks([]) == []
+
+
+def test_intentional_fail_example():
+    assert validate_task_title("Buy groceries") == "Wrong expected title"
