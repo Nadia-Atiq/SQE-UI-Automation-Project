@@ -1,4 +1,11 @@
+from pathlib import Path
+import sys
 import pytest
+
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+TARGET_APP_DIR = PROJECT_ROOT / "target_app"
+if str(TARGET_APP_DIR) not in sys.path:
+    sys.path.insert(0, str(TARGET_APP_DIR))
 
 
 def validate_task_title(title):
@@ -18,6 +25,11 @@ def filter_pending_tasks(tasks):
         if not item.get("completed", False):
             result.append(item)
     return result
+
+
+def test_target_app_directory_exists():
+    assert TARGET_APP_DIR.exists()
+    assert TARGET_APP_DIR.is_dir()
 
 
 def test_validate_task_title_positive():
