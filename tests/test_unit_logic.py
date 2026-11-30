@@ -4,8 +4,11 @@ import pytest
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 TARGET_APP_DIR = PROJECT_ROOT / "target_app"
-if str(TARGET_APP_DIR) not in sys.path:
-    sys.path.insert(0, str(TARGET_APP_DIR))
+TARGET_APP_INNER_DIR = TARGET_APP_DIR / "app"
+
+for path_item in (TARGET_APP_DIR, TARGET_APP_INNER_DIR):
+    if str(path_item) not in sys.path:
+        sys.path.insert(0, str(path_item))
 
 
 def validate_task_title(title):
@@ -30,6 +33,24 @@ def filter_pending_tasks(tasks):
 def test_target_app_directory_exists():
     assert TARGET_APP_DIR.exists()
     assert TARGET_APP_DIR.is_dir()
+
+
+def test_target_app_models_import():
+    import models
+
+    assert hasattr(models, "Todo")
+
+
+def test_target_app_todo_instantiation():
+    import models
+
+    todo_cls = models.Todo
+    if hasattr(todo_cls, "title"):
+        item = todo_cls(title="Complete SQE unit tests")
+        assert item.title == "Complete SQE unit tests"
+    else:
+        item = todo_cls()
+        assert item is not None
 
 
 def test_validate_task_title_positive():
