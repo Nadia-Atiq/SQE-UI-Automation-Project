@@ -1,22 +1,12 @@
 from pathlib import Path
-import importlib
 import sys
 import pytest
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 TARGET_APP_DIR = PROJECT_ROOT / "target_app"
-TARGET_APP_INNER_DIR = TARGET_APP_DIR / "app"
 
-for path_item in (TARGET_APP_DIR, TARGET_APP_INNER_DIR):
-    if str(path_item) not in sys.path:
-        sys.path.insert(0, str(path_item))
-
-
-def _load_target_models():
-    pytest.importorskip("flask")
-    if "app.models" in sys.modules:
-        return sys.modules["app.models"]
-    return importlib.import_module("app.models")
+if str(TARGET_APP_DIR) not in sys.path:
+    sys.path.insert(0, str(TARGET_APP_DIR))
 
 
 def validate_task_title(title):
@@ -44,19 +34,18 @@ def test_target_app_directory_exists():
 
 
 def test_target_app_models_import():
-    models_mod = _load_target_models()
-    assert hasattr(models_mod, "Task")
+    pytest.importorskip("flask")
+    from app import models
+
+    assert hasattr(models, "Task")
 
 
 def test_target_app_todo_instantiation():
-    models_mod = _load_target_models()
-    task_cls = models_mod.Task
-    if hasattr(task_cls, "title"):
-        item = task_cls(title="Complete SQE unit tests")
-        assert item.title == "Complete SQE unit tests"
-    else:
-        item = task_cls()
-        assert item is not None
+    pytest.importorskip("flask")
+    from app import models
+
+    task = models.Task(title="Sample Unit Task", user_id=1)
+    assert task.title == "Sample Unit Task"
 
 
 def test_validate_task_title_positive():
