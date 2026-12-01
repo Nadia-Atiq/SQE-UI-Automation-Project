@@ -11,10 +11,11 @@ class RegisterPage(BasePage):
     def open_register_page(self, base_url):
         self.open_url(f"{base_url}/register")
 
-    def register(self, username, password):
+    def register(self, username: str, password: str):
         self.type_text(self.USERNAME_INPUT, username)
         self.type_text(self.PASSWORD_INPUT, password)
         self.click_element(self.SUBMIT_BUTTON)
+        self.find_visible(self.FLASH_MESSAGE)
 
     def get_flash_message(self):
         return self.get_text(self.FLASH_MESSAGE)

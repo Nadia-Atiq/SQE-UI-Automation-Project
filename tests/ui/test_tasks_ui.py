@@ -70,6 +70,9 @@ class TestTasksWorkflowUI:
         assert tasks_page.wait_for_task_text("Batch Task Two")
 
         tasks_page.clear_all_tasks()
+        tasks_page.wait.until(
+            lambda d: "All tasks cleared!" in tasks_page.get_flash_message()
+        )
         assert "All tasks cleared!" in tasks_page.get_flash_message()
         assert tasks_page.is_empty_state_visible()
 
