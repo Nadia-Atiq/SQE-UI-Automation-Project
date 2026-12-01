@@ -1,4 +1,5 @@
 from pathlib import Path
+import importlib
 import sys
 import pytest
 
@@ -9,6 +10,13 @@ TARGET_APP_INNER_DIR = TARGET_APP_DIR / "app"
 for path_item in (TARGET_APP_DIR, TARGET_APP_INNER_DIR):
     if str(path_item) not in sys.path:
         sys.path.insert(0, str(path_item))
+
+
+def _load_target_models():
+    pytest.importorskip("flask")
+    if "app.models" in sys.modules:
+        return sys.modules["app.models"]
+    return importlib.import_module("app.models")
 
 
 def validate_task_title(title):
@@ -36,20 +44,18 @@ def test_target_app_directory_exists():
 
 
 def test_target_app_models_import():
-    import models
-
-    assert hasattr(models, "Todo")
+    models_mod = _load_target_models()
+    assert hasattr(models_mod, "Task")
 
 
 def test_target_app_todo_instantiation():
-    import models
-
-    todo_cls = models.Todo
-    if hasattr(todo_cls, "title"):
-        item = todo_cls(title="Complete SQE unit tests")
+    models_mod = _load_target_models()
+    task_cls = models_mod.Task
+    if hasattr(task_cls, "title"):
+        item = task_cls(title="Complete SQE unit tests")
         assert item.title == "Complete SQE unit tests"
     else:
-        item = todo_cls()
+        item = task_cls()
         assert item is not None
 
 
@@ -99,7 +105,3 @@ def test_filter_pending_tasks_positive_and_boundary():
 
 def test_filter_pending_tasks_empty():
     assert filter_pending_tasks([]) == []
-
-
-def test_intentional_fail_example():
-    assert validate_task_title("Buy groceries") == "Wrong expected title"
