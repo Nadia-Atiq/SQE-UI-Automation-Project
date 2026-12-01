@@ -3,35 +3,29 @@ from selenium.webdriver.support import expected_conditions as EC
 
 
 class BasePage:
-    def __init__(self, driver, timeout: int = 15):
+    def __init__(self, driver, timeout=10):
         self.driver = driver
         self.wait = WebDriverWait(driver, timeout)
 
-    def open(self, url: str):
+    def open_url(self, url):
         self.driver.get(url)
 
     def find_visible(self, locator):
-        return self.wait.until(EC.visibility_of_element_located(locator))
+        element = self.wait.until(EC.visibility_of_element_located(locator))
+        return element
 
     def click_element(self, locator):
-        element = self.wait.until(EC.visibility_of_element_located(locator))
-        self.driver.execute_script(
-            "arguments[0].scrollIntoView({block: 'center'});", element
-        )
-        try:
-            clickable = self.wait.until(EC.element_to_be_clickable(locator))
-            clickable.click()
-        except Exception:
-            self.driver.execute_script("arguments[0].click();", element)
+        element = self.wait.until(EC.element_to_be_clickable(locator))
+        element.click()
 
-    def enter_text(self, locator, text: str):
+    def type_text(self, locator, text):
         element = self.find_visible(locator)
         element.clear()
         element.send_keys(text)
 
-    def get_text(self, locator) -> str:
+    def get_text(self, locator):
         element = self.find_visible(locator)
-        return element.text.strip()
+        return element.text
 
-    def get_page_source(self) -> str:
+    def get_page_source(self):
         return self.driver.page_source
